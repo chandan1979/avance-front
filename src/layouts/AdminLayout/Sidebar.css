@@ -1,0 +1,43 @@
+.sidebar { position:fixed; top:9px; bottom:9px; left:8px; width:180px; display:flex; flex-direction:column; overflow:hidden; border:1px solid #e1e6ed; border-radius:13px; background:#fff; box-shadow:0 4px 14px rgba(35,50,75,.05); z-index:5; font-size: 14px; }
+.dash-brand { height:55px; display:flex; align-items:center; gap:8px; padding:0 14px; color:#172033; font-size:17px; }.dash-brand strong { white-space:nowrap; }.dash-logo { width:24px; height:24px; display:grid; place-items:center; border-radius:6px; color:#fff; background:#93602f; }.overt-logo-core { width:7px; height:9px; border:1.5px solid #fff; border-radius:50%; }.collapse-button { margin-left:auto; padding:3px; border:0; color:#7c8599; background:none; font-size:19px; cursor:pointer; }
+.side-nav { min-height:0; flex:1; padding:8px; overflow-y:auto; scrollbar-width:none; }.side-nav::-webkit-scrollbar { display:none; }.nav-label { margin:5px 11px 9px; color:#9299aa; font-size:12px; font-weight:700; letter-spacing:.55px; }
+.side-item { width:100%; height:37px; display:flex; align-items:center; gap:11px; position:relative; padding:0 11px; border:0; border-radius:8px; color:#374054; background:transparent; font:inherit; font-size:15px; text-align:left; cursor:pointer; }.side-item:hover { background:#f7f4f1; }.side-item.active { color:#8b572d; background:#fff0e3; font-weight:550; }.side-item.active:before { content:""; width:3px; height:22px; position:absolute; left:0; border-radius:0 3px 3px 0; background:#a26734; }
+.sidebar-icon { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+.sidebar-footer { flex:0 0 auto; margin-top:auto; padding:9px 8px; border-top:1px solid #edf0f4; background:#fff; }.sidebar-footer .side-item { height:38px; font-size:15px; }
+@media (max-width:980px) {
+  .sidebar {
+    top:0;
+    bottom:0;
+    left:0;
+    width:64px;
+    border-radius:0;
+    transition:width .2s ease, box-shadow .2s ease;
+    z-index:20;
+  }
+  .dash-brand { padding:0 17px; }
+  .dash-brand strong,
+  .collapse-button,
+  .nav-label,
+  .side-item span { display:none; }
+  .side-item { justify-content:center; padding:0; }
+
+  .sidebar:hover,
+  .sidebar:focus-within {
+    width:190px;
+    border-radius:0 13px 13px 0;
+    box-shadow:8px 0 24px rgba(35,50,75,.16);
+  }
+  .sidebar:hover .dash-brand,
+  .sidebar:focus-within .dash-brand { padding:0 14px; }
+  .sidebar:hover .dash-brand strong,
+  .sidebar:hover .nav-label,
+  .sidebar:hover .side-item span,
+  .sidebar:focus-within .dash-brand strong,
+  .sidebar:focus-within .nav-label,
+  .sidebar:focus-within .side-item span { display:block; }
+  .sidebar:hover .side-item,
+  .sidebar:focus-within .side-item {
+    justify-content:flex-start;
+    padding:0 11px;
+  }
+}

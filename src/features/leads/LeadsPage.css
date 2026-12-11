@@ -1,0 +1,164 @@
+/* Leads owns its route-level styling. Shared tokens remain in AdminLayout.css
+   until the remaining pages have been extracted. */
+.leads-page { isolation:isolate; }
+
+.lead-customer-details > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.lead-customer-details strong,
+.lead-customer-details b {
+  color: #17233a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lead-customer-details small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  color: #8a94a6;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lead-customer-details small i {
+  width: 1px;
+  height: 14px;
+  background: #ccd3de;
+}
+
+.leads-page .leads-table {
+  width: 100%;
+  min-width: 1180px;
+  table-layout: auto;
+}
+
+.leads-page .leads-table th:first-child,
+.leads-page .leads-table td:first-child {
+  width: 155px;
+  min-width: 155px;
+  padding-left: 16px;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+
+.leads-page .leads-table th:nth-child(2),
+.leads-page .leads-table td:nth-child(2) {
+  width: 260px;
+  min-width: 260px;
+}
+
+.leads-page .leads-table th {
+  vertical-align: middle;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+
+.leads-page .leads-table td {
+  vertical-align: middle;
+}
+
+.leads-page .leads-table td:nth-child(3),
+.leads-page .leads-table td:nth-child(4),
+.leads-page .leads-table td:nth-child(5) {
+  text-align: center;
+}
+
+.leads-page .leads-table th:last-child,
+.leads-page .leads-table td:last-child {
+  width: 155px;
+  min-width: 155px;
+  padding-left: 14px;
+  padding-right: 16px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lead-status-filter-error { margin:0; align-self:center; color:#b52c42; font-size:11px; }
+
+/* ---- Leads table: one consistent layout (overrides the older shared .leads-table rules) ---- */
+.leads-page .leads-table-wrap { overflow-x: auto; overflow-y: auto; }
+.leads-page .leads-table-wrap table.leads-table {
+  width: 100%;
+  min-width: 1120px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.leads-page .leads-table-wrap table.leads-table col.lead-col-batch { width: 12%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-customer { width: 22%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-project { width: 13%; }
+
+.leads-page .reference-toolbar .lead-tools button.clear-lead-filters:last-child {
+  display: inline-flex;
+}
+
+.leads-page .lead-tabs button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.lead-outcome-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lead-outcome-badge[data-outcome="INTERESTED"] {
+  color: #126348;
+  background: #e4f6ed;
+}
+
+.lead-outcome-badge[data-outcome="NOT_INTERESTED"] {
+  color: #8c373c;
+  background: #fae9ea;
+}
+
+.lead-outcome-badge[data-outcome="NO_RESPONSE"] {
+  color: #46556d;
+  background: #eaf0f7;
+}
+.leads-page .leads-table-wrap table.leads-table col.lead-col-amount { width: 11%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-status { width: 13%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-handoff { width: 10%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-agent { width: 11%; }
+.leads-page .leads-table-wrap table.leads-table col.lead-col-notes { width: 8%; }
+
+/* Header and data share exactly the same padding and alignment in every column. */
+.leads-page .leads-table-wrap table.leads-table th,
+.leads-page .leads-table-wrap table.leads-table td {
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 16px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.leads-page .leads-table-wrap table.leads-table th {
+  height: 46px;
+  border-bottom: 1px solid #e8edf3;
+  white-space: nowrap;
+}
+.leads-page .leads-table-wrap table.leads-table td { height: 62px; }
+.leads-page .leads-table-wrap table.leads-table :is(th, td).lead-centered {
+  text-align: center;
+}
+.leads-page .leads-table-wrap table.leads-table td.lead-num {
+  font-variant-numeric: tabular-nums;
+}
+.leads-page .leads-table-wrap table.leads-table td:last-child,
+.leads-page .leads-table-wrap table.leads-table th:last-child { white-space: nowrap; }
+.leads-page .leads-table-wrap table.leads-table td.empty-calls { text-align: center; }

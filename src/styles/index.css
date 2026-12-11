@@ -1,0 +1,53 @@
+/* ===== Base / global styles ===== */
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #171b2d;
+  background: #f7f7ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html { min-width: 320px; background: #f7f7ff; font-size: 14px; }
+body { min-width: 320px; min-height: 100vh; margin: 0; font-size: 1rem; line-height: 1.5; }
+button, input { font-family: inherit; }
+
+/* ===== Responsive overrides (must stay last in the cascade; imported after all feature styles) ===== */
+.previous-batches-filters { display:flex; gap:8px; }
+.previous-batches-filters label { width:220px; height:38px; display:flex; align-items:center; gap:8px; padding:0 10px; border:1px solid #d7dfeb; border-radius:8px; color:#7182a2; background:#fff; }
+.previous-batches-filters input { min-width:0; flex:1; border:0; outline:0; color:#34425d; background:transparent; font:inherit; }
+.previous-batches-combobox { width:275px; height:38px; display:flex; align-items:center; gap:8px; padding:0 10px; border:1px solid #d7dfeb; border-radius:8px; color:#7182a2; background:#fff; }
+.previous-batches-combobox input { min-width:0; flex:1; border:0; outline:0; color:#34425d; background:transparent; font:inherit; }
+@media (max-width: 800px) {
+  .previous-batches-heading { align-items:stretch; flex-direction:column; }
+  .previous-batches-filters { width:100%; }
+  .previous-batches-filters label,.previous-batches-filters select { width:50%; min-width:0; }
+  .previous-batches-combobox { width:100%; }
+}
+
+.users-reference-table-wrap table { min-width:860px; }
+.users-reference-table-wrap th:nth-child(1),.users-reference-table-wrap td:nth-child(1) { width:18%!important; }
+.users-reference-table-wrap th:nth-child(2),.users-reference-table-wrap td:nth-child(2) { width:23%!important; }
+.users-reference-table-wrap th:nth-child(3),.users-reference-table-wrap td:nth-child(3) { width:16%!important; }
+.users-reference-table-wrap th:nth-child(4),.users-reference-table-wrap td:nth-child(4) { width:16%!important; }
+.users-reference-table-wrap th:nth-child(5),.users-reference-table-wrap td:nth-child(5) { width:12%!important; }
+.users-reference-table-wrap th:nth-child(6),.users-reference-table-wrap td:nth-child(6) { width:15%!important; }
+
+@media (max-width: 560px) {
+  .previous-batches-filters { display:grid; }
+  .previous-batches-filters label,.previous-batches-filters select { width:100%; }
+  .batch-reference-heading h1 { font-size:24px; }
+  .batch-section-title { align-items:flex-start; }
+  .batch-dropzone { min-height:125px; margin:10px; padding:14px; text-align:center; }
+  .selected-batch-file { margin:0 10px 10px; }
+  .selected-batch-file div { min-width:0; }
+  .selected-batch-file strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .batch-import-card footer { padding:10px; }
+  .batch-import-card footer button { width:100%; }
+  .previous-batches-heading { display:grid!important; gap:12px; }
+  .previous-batches-heading select { width:100%!important; }
+  .previous-batches-table-wrap,.users-reference-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+}

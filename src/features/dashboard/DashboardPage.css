@@ -1,0 +1,806 @@
+/* Dashboard page-specific styles currently retain the established class names.
+   They can now evolve independently from the shell and other pages. */
+.overview-page { isolation:isolate; }
+
+/* Analytics treatment using the application's brown/copper brand palette. */
+.overview-page .overview-card {
+  border-color: #e3e9f2;
+  box-shadow: 0 5px 18px rgba(34, 58, 102, .055);
+}
+
+.overview-page .title-icon {
+  color: #95602f;
+  background: #fff1e5;
+}
+
+.overview-page .coverage-content { align-items: stretch; }
+.overview-page .coverage-content > div:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.overview-page .coverage-explainer {
+  width: min(260px, 92%);
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid #e1e7f0;
+  border-radius: 8px;
+  background: #f8faff;
+}
+
+.overview-page .coverage-explainer > b {
+  width: 17px;
+  height: 17px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid #95602f;
+  border-radius: 50%;
+  color: #95602f;
+  font: 700 11px/1 sans-serif;
+}
+
+.overview-page .coverage-explainer span,
+.overview-page .coverage-explainer strong,
+.overview-page .coverage-explainer small { display: block; }
+.overview-page .coverage-explainer strong { color: #283650; font-size: 11px; }
+.overview-page .coverage-explainer small { margin-top: 2px; color: #7888a3; font-size: 9px; }
+.overview-page .coverage-content .coverage-explainer strong {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.overview-page .brown-dot { background: #95602f; }
+.overview-page .cream-dot { background: #ead8c8; }
+.overview-page .donut { box-shadow: inset 0 0 0 1px rgba(149, 96, 47, .05); }
+
+.overview-page .total-attempts {
+  border: 0;
+  background: transparent;
+}
+.overview-page .total-attempts small { color: #7c8ba3; }
+.overview-page .total-attempts span { display: block; margin-top: 1px; color: #9aa6b8; font-size: 8px; }
+.overview-page .bar-column i { background: #95602f; }
+.overview-page .bar-column i.light { background: #d6a578; }
+.overview-page .bar-column b { color: #70421f; font-weight: 650; }
+.overview-page .attempt-summary { grid-template-columns: repeat(var(--summary-count, 3), minmax(0, 1fr)); }
+.overview-page .outcome-summary { grid-template-columns: repeat(var(--summary-count, 4), minmax(0, 1fr)); }
+
+.overview-page .outcomes-card { overflow: hidden; }
+.overview-page .line-chart { margin-inline: 2px; }
+.overview-page .line-chart { cursor: crosshair; }
+.overview-page .outcome-tooltip {
+  min-width: 145px;
+  position: absolute;
+  bottom: 44px;
+  z-index: 5;
+  padding: 9px 10px;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  color: #263550;
+  background: rgba(255, 255, 255, .98);
+  box-shadow: 0 8px 22px rgba(25, 39, 65, .16);
+  pointer-events: none;
+  transform: translateX(14px);
+}
+.overview-page .outcome-tooltip.place-left { transform: translateX(calc(-100% - 14px)); }
+.overview-page .outcome-tooltip.place-right { transform: translateX(14px); }
+.overview-page .outcome-tooltip > strong { display: block; margin-bottom: 6px; font-size: 11px; }
+.overview-page .outcome-tooltip > span { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 6px; margin-top: 4px; font-size: 10px; }
+.overview-page .outcome-tooltip > span i { width: 7px; height: 7px; border-radius: 50%; }
+.overview-page .outcome-tooltip > span b { color: #14213a; font-size: 11px; }
+.overview-page .outcome-tooltip > small { color: #7182a2; font-size: 10px; }
+.overview-page .outcome-hover-guide { stroke: #a8b4c7; stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.overview-page .outcome-active-point { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+
+@media (min-width: 1051px) {
+  .overview-page .coverage-content { min-height: 130px; }
+  .overview-page .coverage-legend > div { min-height: 50px; }
+  .overview-page .bar-visual { height: 130px; }
+  .overview-page .attempt-summary { grid-template-columns: repeat(var(--summary-count, 3), minmax(0, 1fr)); }
+  .overview-page .outcome-summary { grid-template-columns: repeat(var(--summary-count, 4), minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .overview-page .coverage-explainer { width: 100%; }
+  .overview-page .attempt-summary,
+  .overview-page .outcome-summary { grid-template-columns: 1fr; }
+}
+
+/* Pixel-aligned reference layout */
+.overview-page {
+  --dashboard-blue: #95602f;
+  --dashboard-blue-soft: #fff1e5;
+  --dashboard-ink: #15213a;
+  --dashboard-muted: #7182a2;
+}
+
+.overview-page .overview-top-grid {
+  grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+  gap: 12px;
+}
+
+.overview-page .overview-card {
+  border-radius: 13px;
+  background: #fff;
+}
+
+.overview-page .coverage-card,
+.overview-page .attempts-card {
+  min-height: 292px;
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-page .overview-card-title {
+  min-height: 61px;
+  box-sizing: border-box;
+  padding: 0 17px;
+}
+
+.overview-page .overview-card-title h2 {
+  margin-bottom: 4px;
+  color: var(--dashboard-ink);
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.overview-page .overview-card-title p {
+  color: var(--dashboard-muted);
+  font-size: 11px;
+}
+
+.overview-page .title-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+}
+
+.overview-page .coverage-content {
+  min-height: 157px;
+  box-sizing: border-box;
+  padding: 15px 21px 12px;
+}
+
+.overview-page .coverage-content > div:first-child span:first-child {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.overview-page .coverage-content > div:first-child > strong {
+  color: #10192c;
+  font-size: 33px;
+  line-height: 1;
+  letter-spacing: -.6px;
+}
+
+.overview-page .coverage-explainer {
+  width: 235px;
+  min-height: 47px;
+  margin-top: 16px;
+}
+
+.overview-page .donut {
+  width: 112px;
+  height: 112px;
+  align-self: center;
+}
+
+.overview-page .donut::before {
+  width: 80px;
+  height: 80px;
+}
+
+.overview-page .donut strong { font-size: 16px; }
+.overview-page .donut small { margin-top: 4px; font-size: 9px; }
+
+.overview-page .coverage-legend {
+  margin-top: auto;
+  gap: 8px;
+  padding: 0 17px 15px;
+}
+
+.overview-page .coverage-legend > div {
+  min-height: 51px;
+  box-sizing: border-box;
+  padding: 0 11px;
+}
+
+.overview-page .coverage-legend i { width: 11px; height: 11px; }
+.overview-page .coverage-legend span { font-size: 11px; white-space: nowrap; }
+.overview-page .coverage-legend strong { font-size: 12px; white-space: nowrap; }
+.overview-page .coverage-legend small { font-size: 10px; }
+
+.overview-page .total-attempts {
+  min-width: 112px;
+  padding: 0;
+}
+
+.overview-page .total-attempts small { font-size: 9px; }
+.overview-page .total-attempts strong { color: #111a2d; font-size: 23px; line-height: 1.1; }
+.overview-page .total-attempts span { font-size: 9px; }
+
+.overview-page .bar-visual {
+  height: 156px;
+  box-sizing: border-box;
+  gap: 12px;
+  padding: 25px 18px 25px 47px;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, #e7ebf2 38px);
+  transform: translateY(14px);
+}
+
+.overview-page .bar-y-labels {
+  position: absolute;
+  top: 8px;
+  bottom: 26px;
+  left: 14px;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  color: #7c8ca7;
+  font-size: 9px;
+}
+
+.overview-page .bar-visual { position: relative; }
+.overview-page .bar-column i { width: 62%; max-width: 34px; }
+.overview-page .bar-column b { margin-bottom: 4px; font-size: 10px; }
+.overview-page .bar-column span { top: calc(100% + 7px); font-size: 9px; }
+
+.overview-page .attempt-summary {
+  margin-top: auto;
+  gap: 8px;
+  padding: 11px 17px 14px;
+}
+
+.overview-page .attempt-summary > div {
+  min-height: 52px;
+  padding: 0 10px;
+}
+
+.overview-page .attempt-summary > div > span {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.overview-page .attempt-summary strong { font-size: 17px; }
+.overview-page .attempt-summary small { font-size: 10px; }
+
+.overview-page .outcomes-card {
+  min-height: 258px;
+  margin-top: 11px;
+  padding-bottom: 15px;
+}
+
+.overview-page .outcomes-title { min-height: 61px; }
+.overview-page .outcomes-title > span:last-child { font-size: 10px; }
+.overview-page .line-chart { padding: 5px 22px 29px 61px; }
+.overview-page .line-chart::before {
+  content: "Calls";
+  position: absolute;
+  top: 3px;
+  left: 15px;
+  color: #7485a1;
+  font-size: 9px;
+}
+
+.overview-page .line-chart svg { height: 108px; }
+.overview-page .y-labels { inset: 5px auto 29px 43px; font-size: 9px; }
+.overview-page .x-labels { right: 22px; bottom: 8px; left: 61px; font-size: 9px; }
+
+.overview-page .outcome-summary {
+  gap: 8px;
+  padding: 0 17px;
+}
+
+.overview-page .outcome-summary > div {
+  min-height: 55px;
+  box-sizing: border-box;
+  gap: 10px;
+  padding: 0 15px;
+}
+
+.overview-page .outcome-summary > div > span { width: 11px; height: 11px; }
+.overview-page .outcome-summary small { margin-bottom: 3px; font-size: 10px; }
+.overview-page .outcome-summary strong { color: #111a2d; font-size: 18px; }
+
+@media (min-width: 1051px) {
+  .overview-page .overview-card-title { min-height: 61px; }
+  .overview-page .coverage-content { min-height: 157px; padding: 15px 21px 12px; }
+  .overview-page .coverage-content > div:first-child strong { font-size: 33px; }
+  .overview-page .donut { width: 112px; height: 112px; }
+  .overview-page .donut::before { width: 80px; height: 80px; }
+  .overview-page .coverage-legend { padding: 0 17px 15px; }
+  .overview-page .coverage-legend > div { min-height: 51px; }
+  .overview-page .bar-visual { height: 156px; padding: 25px 18px 25px 47px; }
+  .overview-page .attempt-summary { padding: 11px 17px 14px; }
+  .overview-page .attempt-summary > div { min-height: 52px; padding: 0 10px; }
+  .overview-page .attempt-summary > div > span { width: 34px; height: 34px; }
+  .overview-page .attempt-summary strong { font-size: 17px; }
+  .overview-page .attempt-summary small { font-size: 10px; }
+  .overview-page .outcomes-card { margin-top: 11px; padding-bottom: 15px; }
+  .overview-page .outcome-summary { padding: 0 17px; }
+  .overview-page .outcome-summary > div { min-height: 55px; padding: 0 15px; }
+  .overview-page .outcome-summary strong { font-size: 18px; }
+  .overview-page .outcome-summary small { font-size: 10px; }
+}
+
+@media (max-width: 1050px) {
+  .overview-page .overview-top-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .overview-page .coverage-card,
+  .overview-page .attempts-card,
+  .overview-page .outcomes-card { min-height: auto; }
+  .overview-page .coverage-content { min-height: 150px; }
+  .overview-page .coverage-explainer { width: min(235px, 100%); }
+  .overview-page .bar-visual { overflow-x: auto; }
+}
+
+.dashboard-data-message {
+  margin: -6px 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #d9e2ee;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #61718c;
+  font-size: 14px;
+}
+
+.dashboard-data-message.error {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: #b42318;
+}
+
+.dashboard-empty-chart {
+  width: 100%;
+  align-self: center;
+  text-align: center;
+  color: #71809a;
+  font-size: 13px;
+}
+
+.dashboard-empty-line-chart {
+  min-height: 145px;
+  margin: 8px 18px 24px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #d7dfeb;
+  border-radius: 10px;
+  background: #fbfcfe;
+  color: #71809a;
+  font-size: 13px;
+}
+
+.dashboard-aggregate-chart {
+  min-height: 165px;
+  margin: 8px 18px 24px;
+  padding: 18px 24px 0;
+  display: grid;
+  grid-template-columns: repeat(var(--summary-count, 4), minmax(64px, 1fr));
+  gap: 18px;
+  border: 1px solid #e1e7f0;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.dashboard-aggregate-column {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 92px auto auto;
+  gap: 6px;
+  text-align: center;
+  color: #516480;
+}
+
+.dashboard-aggregate-column > b { color: #17233e; font-size: 13px; }
+.dashboard-aggregate-column > div { display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid #dbe4ef; }
+.dashboard-aggregate-column i { width: min(44px, 70%); min-height: 0; border-radius: 4px 4px 0 0; }
+.dashboard-aggregate-column span { font-size: 12px; white-space: nowrap; }
+.dashboard-aggregate-column small { font-size: 11px; color: #7787a1; }
+.attempt-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.attempt-summary .other { border-color: #d9d1eb; background: #f6f3fb; color: #6f5a94; }
+
+/* Keep the full dashboard visible in a normal desktop browser viewport. */
+@media (min-width: 1051px) {
+  .overview-page .overview-header { margin-bottom: 12px; }
+  .overview-page .overview-card-title { min-height: 58px; }
+  .overview-page .title-icon { width: 36px; height: 36px; border-radius: 10px; }
+
+  .overview-page .coverage-content {
+    min-height: 112px;
+    padding: 0 18px;
+  }
+
+  .overview-page .coverage-content > div:first-child strong { font-size: 30px; }
+  .overview-page .donut { width: 94px; height: 94px; }
+  .overview-page .donut::before { width: 68px; height: 68px; }
+  .overview-page .coverage-legend { padding: 0 18px 12px; }
+  .overview-page .coverage-legend > div { min-height: 44px; }
+
+  .overview-page .bar-visual {
+    height: 112px;
+    padding: 12px 18px 22px 42px;
+  }
+
+  .overview-page .attempt-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 18px 12px;
+  }
+
+  .overview-page .attempt-summary > div {
+    min-width: 0;
+    min-height: 44px;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .overview-page .attempt-summary > div > span { width: 30px; height: 30px; }
+  .overview-page .attempt-summary strong { font-size: 15px; }
+  .overview-page .attempt-summary small { font-size: 10px; }
+
+  .overview-page .outcomes-card {
+    margin-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .overview-page .dashboard-aggregate-chart {
+    min-height: 126px;
+    margin: 4px 18px 12px;
+    padding: 10px 18px 0;
+    gap: 10px;
+  }
+
+  .overview-page .dashboard-aggregate-column {
+    grid-template-rows: auto 58px auto auto;
+    gap: 3px;
+  }
+
+  .overview-page .dashboard-aggregate-column > div { height: 58px; }
+
+  .overview-page .outcome-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 18px;
+  }
+
+  .overview-page .outcome-summary > div {
+    min-width: 0;
+    min-height: 48px;
+    gap: 8px;
+    padding: 0 11px;
+  }
+
+  .overview-page .outcome-summary strong { font-size: 17px; }
+  .overview-page .outcome-summary small { font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .dashboard-aggregate-chart { grid-template-columns: repeat(var(--summary-count, 4), minmax(54px, 1fr)); gap: 8px; padding-inline: 10px; overflow-x: auto; }
+  .dashboard-aggregate-column span { white-space: normal; }
+}
+
+/* Keep the coverage explanation typography independent from the total-leads value. */
+.overview-page .coverage-content > div:first-child .coverage-explainer {
+  max-width: 100%;
+  overflow: hidden;
+}
+.overview-page .coverage-content > div:first-child .coverage-explainer > span {
+  min-width: 0;
+}
+.overview-page .coverage-content > div:first-child .coverage-explainer strong {
+  margin: 0;
+  color: #283650;
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: normal;
+}
+.overview-page .coverage-content > div:first-child .coverage-explainer small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: #7888a3;
+  font-size: 9px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keep the reference measurements authoritative over the legacy compact mode. */
+@media (min-width: 1051px) {
+  .overview-page .overview-card-title { min-height: 61px; }
+  .overview-page .title-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .overview-page .coverage-content { min-height: 157px; padding: 15px 21px 12px; }
+  .overview-page .coverage-content > div:first-child > strong { font-size: 33px; }
+  .overview-page .donut { width: 112px; height: 112px; }
+  .overview-page .donut::before { width: 80px; height: 80px; }
+  .overview-page .coverage-legend { padding: 0 17px 15px; }
+  .overview-page .coverage-legend > div { min-height: 51px; }
+  .overview-page .bar-visual { height: 156px; padding: 25px 18px 25px 47px; }
+  .overview-page .attempt-summary {
+    grid-template-columns: repeat(var(--summary-count, 3), minmax(0, 1fr));
+    gap: 8px;
+    padding: 11px 17px 14px;
+  }
+  .overview-page .attempt-summary > div { min-height: 52px; padding: 0 10px; }
+  .overview-page .attempt-summary > div > span { width: 34px; height: 34px; }
+  .overview-page .attempt-summary strong { font-size: 17px; }
+  .overview-page .outcomes-card { margin-top: 11px; padding-bottom: 15px; }
+  .overview-page .outcome-summary {
+    grid-template-columns: repeat(var(--summary-count, 4), minmax(0, 1fr));
+    padding: 0 17px;
+  }
+  .overview-page .outcome-summary > div { min-height: 55px; padding: 0 15px; }
+  .overview-page .outcome-summary strong { font-size: 18px; }
+}
+
+/* ------------------------------------------------------------------
+   Fixes: donut text overlay, date-range popover spacing, outcome chart axes
+   (higher specificity so they win over AdminLayout.css / earlier rules)
+------------------------------------------------------------------- */
+
+/* 1. Donut: the white centre circle was absolutely positioned against the wrong
+      ancestor (the donut had no positioning context), so the label sat on the ring. */
+.dashboard-shell .overview-page .donut {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  flex: 0 0 auto;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.dashboard-shell .overview-page .donut::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 98px;
+  height: 98px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(149, 96, 47, .08);
+}
+.dashboard-shell .overview-page .donut > div {
+  position: relative;
+  z-index: 1;
+  max-width: 86px;
+  text-align: center;
+}
+.dashboard-shell .overview-page .donut strong {
+  display: block;
+  font-size: 20px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.dashboard-shell .overview-page .donut small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* 2. Date range popover: sits above the cards with a clear gap and its own surface. */
+.dashboard-shell .overview-page .overview-header {
+  position: relative;
+  z-index: 50;
+}
+.dashboard-shell .overview-page .overview-action-wrap { position: relative; }
+.dashboard-shell .overview-page .date-popover,
+.dashboard-shell .overview-page .dashboard-popover {
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 100;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid #d8e0eb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(27, 39, 61, .22);
+}
+.dashboard-shell .overview-page .date-popover {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+}
+.dashboard-shell .overview-page .date-popover > strong {
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.dashboard-shell .overview-page .dashboard-date-time-grid {
+  gap: 14px 12px;
+}
+.dashboard-shell .overview-page .date-popover label {
+  margin-top: 0;
+  font-size: 12px;
+}
+.dashboard-shell .overview-page .date-popover input {
+  margin-top: 6px;
+}
+.dashboard-shell .overview-page .dashboard-popover-actions {
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+/* 3. Call outcomes chart: axis labels are positioned on the grid lines and have
+      enough padding around them, so nothing is clipped. */
+.dashboard-shell .overview-page .outcomes-card { overflow: visible; }
+.dashboard-shell .overview-page .line-chart {
+  --plot-top: 16px;
+  --plot-height: 120px;
+  position: relative;
+  padding: var(--plot-top) 34px 40px 72px;
+  margin-inline: 0;
+  overflow: visible;
+}
+.dashboard-shell .overview-page .line-chart::before {
+  top: 0;
+  left: 18px;
+  font-size: 12px;
+  line-height: 1;
+}
+.dashboard-shell .overview-page .line-chart svg {
+  display: block;
+  width: 100%;
+  height: var(--plot-height);
+  overflow: visible;
+}
+.dashboard-shell .overview-page .y-labels {
+  position: absolute;
+  inset: auto;
+  top: var(--plot-top);
+  left: 18px;
+  width: 40px;
+  height: var(--plot-height);
+  display: block;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+.dashboard-shell .overview-page .y-labels span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  text-align: right;
+}
+.dashboard-shell .overview-page .x-labels {
+  position: absolute;
+  inset: auto;
+  top: calc(var(--plot-top) + var(--plot-height) + 12px);
+  left: 72px;
+  right: 34px;
+  height: 16px;
+  display: block;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+.dashboard-shell .overview-page .x-labels span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .dashboard-shell .overview-page .date-popover { left: 0; right: auto; width: min(340px, calc(100vw - 46px)); }
+  .dashboard-shell .overview-page .line-chart { padding: var(--plot-top) 24px 40px 56px; }
+  .dashboard-shell .overview-page .x-labels { left: 56px; right: 24px; }
+  .dashboard-shell .overview-page .y-labels { left: 8px; }
+}
+
+/* 4. Call attempts: keep the date labels inside the chart area, with clear
+      space between them and the summary cards below. */
+.dashboard-shell .overview-page .bar-visual {
+  position: relative;
+  height: 180px;
+  box-sizing: border-box;
+  padding: 26px 18px 38px 47px;
+  transform: none;
+  margin-bottom: 14px;
+}
+.dashboard-shell .overview-page .bar-y-labels {
+  top: 26px;
+  bottom: 38px;
+  left: 14px;
+  line-height: 1;
+}
+.dashboard-shell .overview-page .bar-column span {
+  top: calc(100% + 10px);
+  line-height: 1;
+}
+.dashboard-shell .overview-page .attempt-summary {
+  margin-top: 0;
+  padding-top: 14px;
+}
+
+/* 5. Call outcomes: empty state (no lines are drawn when there is no data). */
+.dashboard-shell .overview-page .line-chart .outcome-empty {
+  position: absolute;
+  top: var(--plot-top);
+  left: 72px;
+  right: 34px;
+  height: var(--plot-height);
+  display: grid;
+  place-items: center;
+  color: #7183a0;
+  font-size: 13px;
+  pointer-events: none;
+}
+.dashboard-shell .overview-page .line-chart .outcome-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #fff 35%, rgba(255,255,255,0) 75%);
+}
+
+/* ================= Dashboard animations ================= */
+@keyframes dash-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes dash-slide-left { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dash-pop { 0% { opacity: 0; transform: scale(.2); } 60% { opacity: 1; transform: scale(1.18); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes donut-in { from { opacity: 0; transform: scale(.82) rotate(-30deg); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes line-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dot-pop { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.8); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes stroke-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes donut-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(147, 96, 47, 0); } 50% { box-shadow: 0 0 0 12px rgba(147, 96, 47, .16); } }
+
+/* cards enter one after another */
+.overview-page .lc-card { animation: dash-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.overview-page .attempts-card { animation: dash-rise .7s .12s cubic-bezier(.2, .7, .2, 1) both; }
+.overview-page .outcomes-card { animation: dash-rise .7s .24s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* lead coverage: header icon, donut, tiles */
+.overview-page .lc-head-icon { animation: dash-pop .7s .2s both; }
+.overview-page .lc-head-chart path { stroke-dasharray: 1; animation: stroke-draw 1.2s .4s ease-out both; }
+.overview-page .lc-head-chart path + path { animation-delay: 1.3s; animation-duration: .5s; }
+.overview-page .lc-head-chart rect { transform-box: fill-box; transform-origin: bottom; animation: bar-grow .6s cubic-bezier(.2, .9, .25, 1.1) both; }
+.overview-page .lc-head-chart rect:nth-of-type(1) { animation-delay: .35s; }
+.overview-page .lc-head-chart rect:nth-of-type(2) { animation-delay: .5s; }
+.overview-page .lc-head-chart rect:nth-of-type(3) { animation-delay: .65s; }
+.overview-page .lc-total-row { animation: dash-slide-left .6s .3s both; }
+.overview-page .lc-info { animation: dash-slide-left .6s .6s both; }
+.overview-page .lc-donut { animation: donut-in .9s .15s cubic-bezier(.2, .8, .2, 1) both, donut-glow 1.2s 2s ease-in-out 1; }
+.overview-page .lc-donut svg { animation: dash-pop .6s 2.05s both; }
+.overview-page .lc-tile.attempted { animation: dash-rise .6s .85s both; }
+.overview-page .lc-tile.pending { animation: dash-rise .6s 1s both; }
+.overview-page .lc-tile-icon { animation: dash-pop .5s 1.1s both; }
+
+/* call attempts: bars grow up one by one */
+.overview-page .total-attempts { animation: dash-slide-left .6s .3s both; }
+.overview-page .bar-y-labels { animation: dash-fade .8s .2s both; }
+.overview-page .bar-column i { transform-origin: bottom; animation: bar-grow .9s cubic-bezier(.2, .9, .25, 1.12) both; animation-delay: calc(var(--i, 0) * 45ms + 250ms); }
+.overview-page .bar-column b { animation: dash-rise .5s both; animation-delay: calc(var(--i, 0) * 45ms + 700ms); }
+.overview-page .bar-column span { animation: dash-fade .6s .5s both; }
+.overview-page .attempt-summary > div { animation: dash-rise .6s both; animation-delay: calc(var(--i, 0) * 110ms + 900ms); }
+.overview-page .attempt-summary > div > span { animation: dash-pop .5s both; animation-delay: calc(var(--i, 0) * 110ms + 1000ms); }
+
+/* call outcomes: lines draw left to right, dots pop as the line reaches them */
+.overview-page .line-chart .y-labels, .overview-page .line-chart .x-labels { animation: dash-fade .8s .3s both; }
+.overview-page .line-chart svg > line { animation: dash-fade .8s both; }
+.overview-page .line-reveal { transform-box: fill-box; transform-origin: 0 50%; animation-name: line-reveal; animation-timing-function: linear; animation-fill-mode: both; }
+.overview-page .line-dot { transform-box: fill-box; transform-origin: center; animation: dot-pop .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+.overview-page .outcome-summary > div { animation: dash-rise .6s both; animation-delay: calc(var(--i, 0) * 110ms + 1100ms); }
+.overview-page .outcome-summary > div > span { animation: dash-pop .5s both; animation-delay: calc(var(--i, 0) * 110ms + 1200ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-page *, .overview-page *::before, .overview-page *::after { animation: none !important; }
+}

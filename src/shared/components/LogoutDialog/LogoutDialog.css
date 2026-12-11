@@ -1,0 +1,10 @@
+.logout-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(23, 32, 51, .45); }
+.logout-dialog { width: min(380px, 100%); padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 18px 50px rgba(23, 32, 51, .25); }
+.logout-dialog h2 { margin: 0 0 8px; font-size: 20px; color: #172033; }
+.logout-dialog p { margin: 0 0 22px; color: #5f6f8c; font-size: 15px; }
+.logout-dialog footer { display: flex; justify-content: flex-end; gap: 10px; }
+.logout-dialog button { min-width: 80px; height: 38px; padding: 0 18px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.logout-no { border: 1px solid #dce3ed; background: #fff; color: #33425f; }
+.logout-yes { border: 1px solid #a5682d; background: #a5682d; color: #fff; }
+.logout-yes:hover { background: #8f5725; }
+.logout-dialog button:disabled { opacity: .6; cursor: wait; }

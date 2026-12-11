@@ -1,0 +1,218 @@
+.property-projects-page {
+  color: #19263c;
+  font-size: 14px;
+}
+
+.property-projects-header,
+.property-project-pagination,
+.property-project-actions,
+.property-project-dialog footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.property-projects-header {
+  justify-content: space-between;
+  min-height: 40px;
+  margin-bottom: 18px;
+}
+
+.property-projects-header h1 {
+  margin: 0;
+  color: #14213a;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.property-projects-card {
+  border: 1px solid #dce3ed;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.property-projects-toolbar,
+.property-project-pagination {
+  padding: 12px 16px;
+}
+
+.property-projects-toolbar input,
+.property-project-field input {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.property-projects-toolbar input {
+  width: min(100%, 320px);
+  font-size: 14px;
+}
+
+.property-projects-table-wrap {
+  overflow-x: auto;
+}
+
+.property-projects-card table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.property-projects-card th,
+.property-projects-card td {
+  box-sizing: border-box;
+  height: 58px;
+  padding: 8px 16px;
+  border-top: 1px solid #e8edf3;
+  color: #34445f;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.property-projects-card th {
+  height: 44px;
+  color: #40506a;
+  background: #fafbfc;
+  font-size: 13px;
+}
+
+.property-projects-card th:nth-child(1) { width: 22%; }
+.property-projects-card th:nth-child(2) { width: 27%; }
+.property-projects-card th:nth-child(3) { width: 20%; }
+.property-projects-card th:nth-child(4) { width: 12%; }
+.property-projects-card th:nth-child(5) { width: 19%; }
+
+.property-project-status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #475469;
+  background: #edf1f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.property-project-status[data-active="true"] {
+  color: #126348;
+  background: #e4f6ed;
+}
+
+.property-projects-page button,
+.property-project-dialog button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #d5dce7;
+  border-radius: 8px;
+  color: #34435d;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.property-projects-page button.property-project-primary,
+.property-project-dialog button.property-project-primary {
+  border-color: #824e26;
+  background: #824e26;
+  color: #fff;
+}
+
+.property-projects-page button:disabled,
+.property-project-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.property-project-pagination {
+  justify-content: flex-end;
+  border-top: 1px solid #e8edf3;
+  color: #61718c;
+  font-size: 13px;
+}
+
+.property-projects-page .property-project-actions {
+  gap: 7px;
+}
+
+.property-projects-page .property-project-actions button {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.property-project-dialog {
+  box-sizing: border-box;
+  width: min(450px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #dce3ed;
+  border-radius: 12px;
+  color: #19263c;
+  background: #fff;
+  font-size: 14px;
+}
+
+.property-project-dialog::backdrop {
+  background: rgb(18 27 43 / 45%);
+}
+
+.property-project-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.property-project-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.property-project-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.property-project-field input[readonly] {
+  background: #f2f5f9;
+}
+
+.property-project-dialog footer {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.property-project-error {
+  color: #9b2c39;
+}
+
+@media (max-width: 480px) {
+  .property-projects-header h1 {
+    font-size: 24px;
+  }
+
+  .property-projects-toolbar input {
+    width: 100%;
+  }
+
+  .property-project-pagination {
+    justify-content: space-between;
+  }
+
+  .property-project-dialog footer button {
+    flex: 1 1 auto;
+  }
+}
