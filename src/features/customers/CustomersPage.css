@@ -127,6 +127,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   padding: 16px 24px;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -141,22 +142,40 @@
 .customers-toolbar label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  position: relative;
+  gap: 10px;
+  width: 280px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #64748b;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.customers-toolbar label:focus-within {
+  border-color: #9a6129;
+  box-shadow: 0 0 0 3px rgba(154, 97, 41, 0.1);
+}
+
+.customers-toolbar label svg {
+  flex: 0 0 auto;
 }
 
 .customers-toolbar input {
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
   font-size: 13px;
   color: #17233a;
-  background: #fff;
+  background: transparent;
 }
 
-.customers-toolbar input:focus {
-  outline: 0;
-  border-color: #9a6129;
+.customers-toolbar input::placeholder {
+  color: #8a94a6;
 }
 
 .customers-table-wrap {

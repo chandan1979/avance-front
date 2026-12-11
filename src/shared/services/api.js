@@ -22,6 +22,7 @@ const API_PATHS = {
   listCallingBatchNames: '/calling-batches/list-calling-batch-names',
   getBatchRecordsByName: '/calling-batches/get-batch-records-by-name',
   reprocessErrorRecord: '/calling-batches/reprocess-error-record',
+  deleteCallingBatch: '/calling-batches/delete-calling-batch',
   listCalls: '/calls/calls-list',
   callEvents: '/calls/events',
   searchLeads: '/leads/search-leads',
@@ -81,9 +82,12 @@ async function request(url, options = {}) {
       ? 'The authentication server is unavailable. Please start the backend and try again.'
       : ''
 
-    throw new Error(
+    const requestError = new Error(
       detail || data.message || data.error || connectionMessage || 'Something went wrong. Please try again.',
     )
+    requestError.status = response.status
+    requestError.data = data
+    throw requestError
   }
 
   return data
@@ -231,22 +235,31 @@ export const batchApi = {
     })
   },
 
-  getBatchRecordsByName(batchName, signal) {
+  getBatchRecordsByName(batchName, { page = 1, limit = 20 } = {}, signal) {
     const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
     return request(API_PATHS.getBatchRecordsByName, {
       method: 'POST',
       signal,
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({ batch_name: batchName }),
+      body: JSON.stringify({ batch_name: batchName, page, limit }),
     })
   },
 
-  reprocessErrorRecord({ recordId, batchName }) {
+  reprocessErrorRecord(errorRecord) {
     const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
     return request(API_PATHS.reprocessErrorRecord, {
       method: 'POST',
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({ record_id: recordId, batch_name: batchName }),
+      body: JSON.stringify(errorRecord),
+    })
+  },
+
+  deleteCallingBatch(batchId) {
+    const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
+    return request(API_PATHS.deleteCallingBatch, {
+      method: 'POST',
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      body: JSON.stringify({ batch_id: Number(batchId) }),
     })
   },
 }
