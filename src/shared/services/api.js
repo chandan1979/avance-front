@@ -34,10 +34,7 @@ const API_PATHS = {
   updatePropertyProject: '/property-projects/update-property-project',
   deactivatePropertyProject: '/property-projects/delete-property-project',
   listUsers: '/users/list-users',
-  listActiveAgents: '/users/list-active-agents',
   getUserById: '/users/get-user-by-id',
-  assignLeads: '/leads/assign-leads',
-  unassignLeads: '/leads/unassign-leads',
   createUser: '/users/create-user',
   updateUser: '/users/update-user',
   getDashboardSummary: '/dashboard/get-dashboard-summary',
@@ -320,24 +317,6 @@ export const leadsApi = {
     })
   },
 
-  assignLeads({ userId, leadIds }) {
-    const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
-    return request(API_PATHS.assignLeads, {
-      method: 'POST',
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({ user_id: Number(userId), lead_ids: leadIds.map(Number) }),
-    })
-  },
-
-  unassignLeads({ leadIds }) {
-    const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
-    return request(API_PATHS.unassignLeads, {
-      method: 'POST',
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({ lead_ids: leadIds.map(Number) }),
-    })
-  },
-
   searchLeads({ search = '', limit = 100, page = 1, status_id, property_project_id }, signal) {
     const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
 
@@ -402,15 +381,6 @@ export const userApi = {
       signal,
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       body: JSON.stringify({ user_id: Number(userId) }),
-    })
-  },
-  listActiveAgents(signal) {
-    const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
-    return request(API_PATHS.listActiveAgents, {
-      method: 'POST',
-      signal,
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({}),
     })
   },
   listUsers({ limit = 100, offset = 0 } = {}, signal) {

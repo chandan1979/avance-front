@@ -10,7 +10,6 @@ const readRoute = () => window.location.hash.replace(/^#\/?/, "") || "dashboard"
 const WORKSPACE_PAGES = new Map([
   ["dashboard", lazy(() => import("../../features/dashboard/DashboardPage"))],
   ["leads", lazy(() => import("../../features/leads/LeadsPage"))],
-  ["assign-leads", lazy(() => import("../../features/leads/AssignLeadsPage"))],
   ["users", lazy(() => import("../../features/users/UsersPage"))],
   ["import-customers", lazy(() => import("../../features/customers/CustomersPage"))],
   ["calls", lazy(() => import("../../features/calls/CallsPage"))],

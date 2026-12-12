@@ -23,7 +23,6 @@ export default function Sidebar({ activePage, onNavigate, collapsed = false, onT
   const items = [
     ["dashboard", "Dashboard", "dashboard"],
     ["users", "Leads", "leads"],
-    ["users", "Assign Leads", "assign-leads"],
     ["users", "Users", "users"],
     ["users", "Customers", "import-customers"],
     ["phone", "Calls", "calls"],

@@ -1,6 +1,6 @@
 const ROLE_KEY = 'user_role'
 const ADMIN_ROLE_ID = 1
-const ADMIN_ONLY_PAGES = ['users', 'users-status', 'batch-details', 'assign-leads', 'audit-logs', 'property-projects']
+const ADMIN_ONLY_PAGES = ['users', 'users-status', 'batch-details', 'audit-logs', 'property-projects']
 
 const tokenStorage = () => (localStorage.getItem('access_token') ? localStorage : sessionStorage)
 
