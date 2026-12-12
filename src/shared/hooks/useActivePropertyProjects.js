@@ -14,9 +14,11 @@ export default function useActivePropertyProjects() {
       let page = 1;
       let hasNext;
       do {
-        const { data } = await propertyProjectApi.list({ page, limit: PAGE_SIZE }, controller.signal);
-        for (const project of data?.items ?? []) {
-          if (project.property_project_id != null && project.is_active !== false) {
+        const response = await propertyProjectApi.list({ page, limit: PAGE_SIZE }, controller.signal);
+        const data = response?.data?.data ?? response?.data ?? response;
+        const items = Array.isArray(data) ? data : data?.items ?? data?.projects ?? data?.results ?? [];
+        for (const project of items) {
+          if (project.property_project_id != null && project.is_active === true) {
             projectsById.set(String(project.property_project_id), project);
           }
         }

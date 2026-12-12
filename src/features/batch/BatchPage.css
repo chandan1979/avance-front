@@ -254,9 +254,192 @@
 
 .batch-row-actions {
   display: flex;
+  width: max-content;
+  margin-inline: auto;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  white-space: nowrap;
+}
+
+.batch-phone-error { color: #a52f42; font-size: 12px; line-height: 1.4; }
+.batch-error-fields input[aria-invalid="true"] { border-color: #c83b51; }
+
+.batch-fix-errors-button {
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #d69b3d;
+  border-radius: 7px;
+  color: #8a5700;
+  background: #fff7e6;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.batch-fix-errors-button strong {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 3px;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  background: #b56e00;
+  font-size: 11px;
+}
+
+.batch-error-workspace {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid #e4bd78;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(27 39 62 / 5%);
+}
+
+.batch-error-workspace.complete { border-color: #a9ddcb; }
+
+.batch-error-workspace > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid #eadfce;
+  background: #fffaf1;
+}
+
+.batch-error-workspace.complete > header { background: #f0faf6; }
+.batch-error-workspace h2 { margin: 0 0 4px; color: #14213a; font-size: 18px; }
+.batch-error-workspace header p { margin: 0; color: #687893; font-size: 13px; }
+
+.batch-error-workspace-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.batch-error-workspace-title > span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 10px;
+  color: #a85a00;
+  background: #ffedc9;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.batch-error-workspace-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-bottom: 1px solid #f1e4ca;
+  color: #75552b;
+  background: #fffaf0;
+  font-size: 12px;
+}
+
+.batch-error-workspace-guide strong { color: #925000; }
+
+.batch-error-workspace-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.batch-error-workspace-meta > strong {
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #9a5d00;
+  background: #ffedc9;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.batch-error-workspace-meta > button,
+.batch-error-pagination button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #ccd5e1;
+  border-radius: 7px;
+  color: #34425d;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.batch-error-workspace-meta > button {
+  width: 34px;
+  padding: 0;
+  border: 0;
+  color: #718198;
+  background: #f1f4f8;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.batch-error-workspace-meta > button:disabled,
+.batch-error-pagination button:disabled { opacity: .5; cursor: default; }
+
+.batch-error-workspace-table { overflow-x: auto; }
+.batch-error-workspace-table table { width: 100%; min-width: 940px; border-collapse: collapse; }
+.batch-error-workspace-table :is(th, td) { padding: 11px 12px; border-bottom: 1px solid #e8edf3; text-align: left; vertical-align: middle; }
+.batch-error-workspace-table th { color: #34425d; background: #fafbfc; font-size: 13px; }
+.batch-error-workspace-table td { color: #40506a; font-size: 13px; }
+.batch-error-workspace-table th:first-child { width: 75px; }
+.batch-error-workspace-table th:last-child { width: 75px; }
+.batch-error-workspace-table .batch-record-issue { max-width: 300px; }
+
+.batch-workspace-loading,
+.batch-workspace-error { margin: 0; padding: 15px 16px; font-size: 13px; }
+.batch-workspace-loading { display: flex; align-items: center; gap: 8px; color: #687893; }
+.batch-workspace-error { color: #a52f42; background: #fff4f5; }
+.batch-workspace-cleared { margin: 16px !important; }
+.batch-workspace-cleared span { display: grid; gap: 2px; }
+.batch-workspace-cleared small { color: #457763; }
+
+.batch-error-workspace-empty {
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  color: #637392;
+  text-align: center;
+}
+
+.batch-error-workspace-empty > span {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #00966d;
+  background: #e8f8f2;
+  font-size: 25px;
+}
+
+.batch-error-workspace-empty strong { color: #14213a; font-size: 16px; }
+.batch-error-workspace-empty small { font-size: 13px; }
+
+.batch-error-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #52617a;
+  font-size: 13px;
 }
 
 .batch-delete-button {
@@ -383,6 +566,18 @@
   .batch-delete-dialog footer .confirm-delete {
     grid-row: 1;
   }
+}
+
+@media (max-width: 700px) {
+  .batch-error-workspace > header,
+  .batch-error-workspace-meta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .batch-error-workspace-meta { width: 100%; }
+  .batch-error-workspace-guide { align-items: flex-start; flex-direction: column; }
+  .batch-error-fields.three-columns { grid-template-columns: 1fr; }
 }
 
 .batch-project-field [role="listbox"] {
@@ -681,6 +876,47 @@
   box-shadow: 0 24px 70px rgb(18 27 43 / 25%);
 }
 
+.batch-error-editor.correction-dialog {
+  width: min(880px, 100%);
+  max-height: min(90vh, calc(100dvh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.correction-dialog > header {
+  flex: 0 0 auto;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.correction-dialog > footer { flex: 0 0 auto; }
+
+.correction-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 22px 18px;
+}
+
+.correction-body fieldset {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #e1e7ef;
+  border-radius: 10px;
+}
+
+.correction-body legend {
+  padding: 0 6px;
+  color: #273650;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.batch-error-fields.three-columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .batch-error-editor header {
   display: flex;
   align-items: flex-start;
@@ -830,6 +1066,26 @@
   padding-top: 15px;
   border-top: 1px solid #e8edf3;
 }
+
+.correction-dialog .batch-error-editor-actions {
+  margin: 0;
+  padding: 14px 22px 18px;
+  background: #fff;
+}
+
+.button-spinner {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  margin-right: 7px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: batch-spin .7s linear infinite;
+}
+
+@keyframes batch-spin { to { transform: rotate(360deg); } }
 
 .batch-error-editor-actions button {
   min-height: 40px;

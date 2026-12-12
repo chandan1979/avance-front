@@ -21,6 +21,7 @@ const API_PATHS = {
   getCallingBatchById: '/calling-batches/get-calling-batch-by-id',
   listCallingBatchNames: '/calling-batches/list-calling-batch-names',
   getBatchRecordsByName: '/calling-batches/get-batch-records-by-name',
+  listErrorRecords: '/calling-batches/list-error-records',
   reprocessErrorRecord: '/calling-batches/reprocess-error-record',
   deleteCallingBatch: '/calling-batches/delete-calling-batch',
   listCalls: '/calls/calls-list',
@@ -192,14 +193,14 @@ export const uploadApi = {
 }
 
 export const batchApi = {
-  listCallingBatches({ limit = 100, offset = 0, property_project_id } = {}, signal) {
+  listCallingBatches({ limit = 100, page = 1, property_project_id } = {}, signal) {
     const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
 
     return request(API_PATHS.listCallingBatches, {
       method: 'POST',
       signal,
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      body: JSON.stringify({ limit, offset, ...(property_project_id ? { property_project_id: Number(property_project_id) } : {}) }),
+      body: JSON.stringify({ limit, page, ...(property_project_id ? { property_project_id: Number(property_project_id) } : {}) }),
     })
   },
 
@@ -239,6 +240,16 @@ export const batchApi = {
       signal,
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       body: JSON.stringify({ batch_name: batchName, page, limit }),
+    })
+  },
+
+  listErrorRecords(batchId, { page = 1, limit = 20 } = {}, signal) {
+    const accessToken = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
+    return request(API_PATHS.listErrorRecords, {
+      method: 'POST',
+      signal,
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      body: JSON.stringify({ batch_id: Number(batchId), page, limit }),
     })
   },
 

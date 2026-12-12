@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { batchApi, lookupApi, uploadApi } from "../../shared/services/api";
 import "./BatchPage.css";
 import UploadProjectSelect from "./UploadProjectSelect";
@@ -33,8 +33,8 @@ const canEditProject = (batch) => batch?.status_code === "DRAFT" && batch.proper
 const batchProjectId = (batch) => String(batch?.property_project_id ?? "");
 
 async function listBatches(propertyProjectId, signal) {
-  const response = await batchApi.listCallingBatches({ limit: 100, offset: 0, property_project_id: propertyProjectId }, signal);
-  const payload = response?.data ?? response;
+  const response = await batchApi.listCallingBatches({ limit: 100, page: 1, property_project_id: propertyProjectId }, signal);
+  const payload = response?.data?.data ?? response?.data ?? response;
   const rows = payload?.items ?? payload?.results ?? payload?.records ?? payload?.batches
     ?? payload?.calling_batches ?? payload;
   return Array.isArray(rows) ? rows : [];
@@ -46,7 +46,10 @@ function toTimeInput(value) {
 }
 
 const uploadRecordId = (record, index) => record.customer_error_detail_id ?? record.error_record_id ?? record.record_id ?? `row-${record.row_number ?? record.row_no ?? index}`;
-const uploadRecordError = (record) => record.error_message ?? record.validation_error ?? record.error ?? "Unable to import this row.";
+const uploadBatchId = (data) => data?.batch?.batch_id ?? data?.batch_id ?? data?.error_records?.[0]?.batch_id;
+const sameId = (left, right) => left != null && right != null && String(left) === String(right);
+const uploadRecordError = (record) => record.error_message ?? record.validation_message ?? record.validation_error
+  ?? record.message ?? record.error ?? "Unable to import this row.";
 
 const correctedRecordFields = [
   "first_name", "middle_name", "last_name", "date_of_birth", "gender_id", "pan_number", "aadhaar_last4",
@@ -58,32 +61,44 @@ const correctedRecordForm = (record) => Object.fromEntries(correctedRecordFields
   field === "date_of_birth" && record[field] ? String(record[field]).slice(0, 10) : record[field] ?? "",
 ]));
 const optionalValue = (value) => String(value ?? "").trim() || null;
+const indianMobileWithCountryCode = /^91[6-9][0-9]{9}$/;
+const mobileFormatMessage = "Enter +91 followed by a 10-digit mobile number starting with 6, 7, 8, or 9.";
 
-function ErrorRecordEditor({ record, onClose, onSaved }) {
+function ErrorRecordEditor({ record, onClose, onSaved, onSavingChange }) {
   const [form, setForm] = useState(() => correctedRecordForm(record));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [phoneError, setPhoneError] = useState(null);
+  const phoneErrorId = useId();
+  const savingRef = useRef(false);
   const errorId = record.customer_error_detail_id ?? record.error_id ?? record.error_record_id;
 
-  const updateField = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+  const updateField = (field) => (event) => {
+    const value = event.target.value;
+    setForm((current) => ({ ...current, [field]: value }));
+    if (phoneError?.field === field) setPhoneError(null);
+  };
   const saveCorrection = async (event) => {
     event.preventDefault();
-    if (saving) return;
+    if (savingRef.current) return;
     if (errorId == null || record.batch_id == null) {
       setSaveError("This error record does not include its error ID and batch ID.");
       return;
     }
-    const phoneWithCountryCode = /^\+?91\d{10}$/;
-    if (optionalValue(form.primary_phone) && !phoneWithCountryCode.test(form.primary_phone.trim())) {
-      setSaveError("Primary phone must include the country code, for example 919876543210 or +919876543210.");
-      return;
-    }
-    if (optionalValue(form.secondary_phone) && !phoneWithCountryCode.test(form.secondary_phone.trim())) {
-      setSaveError("Secondary phone must include the country code, for example 919876543210 or +919876543210.");
-      return;
-    }
-    setSaving(true);
     setSaveError("");
+    for (const field of ["primary_phone", "secondary_phone"]) {
+      const value = optionalValue(form[field]);
+      if (!value && field === "secondary_phone") continue;
+      if (!value || !indianMobileWithCountryCode.test(value.replace(/[^0-9]/g, ""))) {
+        setPhoneError({ field, message: value ? mobileFormatMessage : "Enter a primary phone number." });
+        event.currentTarget.elements.namedItem(field)?.focus();
+        return;
+      }
+    }
+    setPhoneError(null);
+    savingRef.current = true;
+    setSaving(true);
+    onSavingChange?.(true);
     try {
       const response = await batchApi.reprocessErrorRecord({
         error_id: errorId,
@@ -104,78 +119,83 @@ function ErrorRecordEditor({ record, onClose, onSaved }) {
       });
       const envelope = response?.data ?? response;
       const result = envelope?.data ?? envelope;
-      if (response?.success === false || envelope?.success === false || result?.status !== "success") {
-        throw new Error(result?.error_message ?? response?.message ?? envelope?.message ?? "Unable to save this corrected record.");
+      if (response?.success === false || envelope?.success === false || ["failed", "error"].includes(String(result?.status).toLowerCase())) {
+        throw new Error(result?.message ?? result?.error_message ?? response?.message ?? envelope?.message ?? "Unable to save this corrected record.");
       }
       onSaved(result);
     } catch (correctionError) {
       setSaveError(correctionError.message || "Unable to save this corrected record.");
     } finally {
+      savingRef.current = false;
       setSaving(false);
+      onSavingChange?.(false);
     }
   };
 
   return <div className="batch-error-editor-backdrop">
-    <form className="batch-error-editor" role="dialog" aria-modal="true" aria-labelledby="batch-error-editor-title" onSubmit={saveCorrection}>
+    <form className="batch-error-editor correction-dialog" role="dialog" aria-modal="true" aria-labelledby="batch-error-editor-title" onSubmit={saveCorrection}>
       <header><div><span className="batch-editor-eyebrow">Row {record.row_number ?? "—"}</span><h2 id="batch-error-editor-title">Correct error record</h2><p>Review the complete customer record before creating the lead.</p></div><button type="button" aria-label="Close error record" disabled={saving} onClick={onClose}>×</button></header>
-      <div className="batch-editor-problem"><strong>Why this row failed</strong><span>{uploadRecordError(record)}</span></div>
-      <div className="batch-error-fields">
-        <label>First name<input value={form.first_name} onChange={updateField("first_name")} /></label>
-        <label>Middle name<input value={form.middle_name} onChange={updateField("middle_name")} /></label>
-        <label>Last name<input value={form.last_name} onChange={updateField("last_name")} /></label>
-        <label>Date of birth<input type="date" value={form.date_of_birth} onChange={updateField("date_of_birth")} /></label>
-        <label>Gender ID<input type="number" min="1" value={form.gender_id} onChange={updateField("gender_id")} /></label>
-        <label>Occupation<input value={form.occupation} onChange={updateField("occupation")} /></label>
-        <label>Primary phone<input value={form.primary_phone} onChange={updateField("primary_phone")} placeholder="919876543210" /></label>
-        <label>Secondary phone<input value={form.secondary_phone} onChange={updateField("secondary_phone")} placeholder="Include country code" /></label>
-        <label>Pan number<input value={form.pan_number} onChange={updateField("pan_number")} /></label>
-        <label>Aadhaar last 4<input inputMode="numeric" maxLength="4" value={form.aadhaar_last4} onChange={updateField("aadhaar_last4")} /></label>
-        <label className="batch-error-email">Email address<input type="email" value={form.email} onChange={updateField("email")} /></label>
-        <label className="batch-error-email">Primary address<textarea rows="2" value={form.primary_address} onChange={updateField("primary_address")} /></label>
-        <label className="batch-error-email">Secondary address<textarea rows="2" value={form.secondary_address} onChange={updateField("secondary_address")} /></label>
+      <div className="correction-body">
+        <div className="batch-editor-problem"><strong>Why this row failed</strong><span>{uploadRecordError(record)}</span></div>
+        {saveError && <p className="batch-update-error" role="alert">{saveError}</p>}
+        <fieldset disabled={saving}><legend>Customer name</legend><div className="batch-error-fields three-columns">
+          <label>First name<input value={form.first_name} onChange={updateField("first_name")} /></label>
+          <label>Middle name<input value={form.middle_name} onChange={updateField("middle_name")} /></label>
+          <label>Last name<input value={form.last_name} onChange={updateField("last_name")} /></label>
+        </div></fieldset>
+        <fieldset disabled={saving}><legend>Personal information</legend><div className="batch-error-fields">
+          <label>Date of birth<input type="date" value={form.date_of_birth} onChange={updateField("date_of_birth")} /></label>
+          <label>Gender ID<input type="number" min="1" value={form.gender_id} onChange={updateField("gender_id")} /></label>
+          <label>Pan number<input value={form.pan_number} onChange={updateField("pan_number")} /></label>
+          <label>Aadhaar last 4<input inputMode="numeric" maxLength="4" value={form.aadhaar_last4} onChange={updateField("aadhaar_last4")} /></label>
+        </div></fieldset>
+        <fieldset disabled={saving}><legend>Contact information</legend><div className="batch-error-fields">
+          <label>Primary phone<input type="tel" name="primary_phone" value={form.primary_phone} onChange={updateField("primary_phone")} placeholder="+919876543210"
+            aria-invalid={phoneError?.field === "primary_phone"} aria-describedby={phoneError?.field === "primary_phone" ? phoneErrorId : undefined} />
+            {phoneError?.field === "primary_phone" && <small id={phoneErrorId} className="batch-phone-error" role="alert">{phoneError.message}</small>}
+          </label>
+          <label>Secondary phone<input type="tel" name="secondary_phone" value={form.secondary_phone} onChange={updateField("secondary_phone")} placeholder="Include country code"
+            aria-invalid={phoneError?.field === "secondary_phone"} aria-describedby={phoneError?.field === "secondary_phone" ? phoneErrorId : undefined} />
+            {phoneError?.field === "secondary_phone" && <small id={phoneErrorId} className="batch-phone-error" role="alert">{phoneError.message}</small>}
+          </label>
+          <label className="batch-error-email">Email address<input type="email" value={form.email} onChange={updateField("email")} /></label>
+        </div></fieldset>
+        <fieldset disabled={saving}><legend>Address and work</legend><div className="batch-error-fields">
+          <label className="batch-error-email">Primary address<textarea rows="2" value={form.primary_address} onChange={updateField("primary_address")} /></label>
+          <label className="batch-error-email">Secondary address<textarea rows="2" value={form.secondary_address} onChange={updateField("secondary_address")} /></label>
+          <label className="batch-error-email">Occupation<input value={form.occupation} onChange={updateField("occupation")} /></label>
+        </div></fieldset>
       </div>
-      {saveError && <p className="batch-update-error" role="alert">{saveError}</p>}
-      <div className="batch-error-editor-actions"><button type="button" disabled={saving} onClick={onClose}>Cancel</button><button type="submit" disabled={saving}>{saving ? "Saving…" : "Save & create lead"}</button></div>
+      <footer className="batch-error-editor-actions"><button type="button" disabled={saving} onClick={onClose}>Cancel</button><button type="submit" disabled={saving}>{saving && <span className="button-spinner" aria-hidden="true" />}{saving ? "Saving correction..." : "Save & create lead"}</button></footer>
     </form>
   </div>;
 }
 
-function UploadResults({ data, onBatchChanged }) {
+function UploadResults({ data, onCorrected }) {
   const summary = data.summary ?? {};
-  const initialErrors = Array.isArray(data.error_records) ? data.error_records : [];
-  const initialStatus = data.batch?.status_code ?? data.batch?.status ?? data.batch_status_code ?? data.batch_status
+  const errors = Array.isArray(data.error_records) ? data.error_records : [];
+  const status = data.batch?.status_code ?? data.batch?.status ?? data.batch_status_code ?? data.batch_status
     ?? data.status_code ?? (["DRAFT", "STOPPED"].includes(String(data.status).toUpperCase()) ? data.status : null)
-    ?? (Number(summary.imported) > 0 ? "DRAFT" : initialErrors.length ? "STOPPED" : null);
-  const [errors, setErrors] = useState(initialErrors);
-  const [status, setStatus] = useState(initialStatus);
+    ?? (Number(summary.imported) > 0 ? "DRAFT" : errors.length ? "STOPPED" : null);
   const [editing, setEditing] = useState(null);
   const [resolvedLead, setResolvedLead] = useState(null);
-  const [metrics, setMetrics] = useState({
+  const metrics = {
     totalRecords: Number(data.batch?.total_records ?? summary.total_rows
-      ?? Number(summary.imported ?? 0) + Number(summary.skipped_duplicates ?? summary.skipped ?? 0) + Number(summary.errors ?? initialErrors.length)),
+      ?? Number(summary.imported ?? 0) + Number(summary.skipped_duplicates ?? summary.skipped ?? 0) + Number(summary.errors ?? errors.length)),
     validRecords: Number(data.batch?.valid_records ?? summary.imported ?? 0),
     skippedRecords: Number(data.batch?.skipped_records ?? summary.skipped_duplicates ?? summary.skipped ?? 0),
-    errorRecords: Number(data.batch?.error_records ?? summary.errors ?? initialErrors.length),
+    errorRecords: Number(data.batch?.error_records ?? summary.errors ?? errors.length),
     leadsCreated: Number(summary.leads_created ?? summary.imported ?? 0),
-  });
+  };
 
   const openEditor = (record, index) => {
-    setEditing({ ...record, batch_id: record.batch_id ?? data.batch?.batch_id, _id: uploadRecordId(record, index) });
+    setEditing({ ...record, batch_id: record.batch_id ?? uploadBatchId(data), _id: uploadRecordId(record, index) });
   };
 
   const saveCorrectedRecord = (result) => {
-    setErrors((current) => current.filter((record, index) => uploadRecordId(record, index) !== editing._id));
-    setMetrics((current) => ({
-      totalRecords: Number(result.total_records ?? current.totalRecords),
-      validRecords: Number(result.valid_records ?? current.validRecords),
-      skippedRecords: Number(result.skipped_records ?? current.skippedRecords),
-      errorRecords: Number(result.error_records ?? Math.max(0, current.errorRecords - 1)),
-      leadsCreated: current.leadsCreated + (result.lead_id != null ? 1 : 0),
-    }));
-    setStatus(result.batch_status ?? status);
     setResolvedLead({ action: result.customer_action, leadCreated: result.lead_id != null });
     setEditing(null);
-    onBatchChanged?.();
+    onCorrected(result, editing, editing._id);
   };
 
   return <section className="batch-upload-results" aria-label="Upload results" aria-live="polite">
@@ -191,8 +211,8 @@ function UploadResults({ data, onBatchChanged }) {
       <div className={metrics.errorRecords ? "attention" : "resolved"}><dd>{metrics.errorRecords.toLocaleString()}</dd><dt>Errors requiring correction</dt></div>
     </dl>
     {resolvedLead && <div className="batch-record-resolved" role="status"><strong>{resolvedLead.action === "REUSED" ? "Existing customer reused" : resolvedLead.action === "CREATED" ? "New customer created" : "Customer correction saved"}</strong><span>{resolvedLead.leadCreated ? "Lead created successfully." : "Customer correction saved."} The batch is now {status}.</span></div>}
-    {errors.length > 0 && <div className="batch-error-review">
-      <div className="batch-error-review-title"><div><h4>Records needing attention</h4><p>Fix a record to validate it and create its lead.</p></div><strong>{errors.length} remaining</strong></div>
+    {metrics.errorRecords > 0 && errors.length > 0 && <div className="batch-error-review">
+      <div className="batch-error-review-title"><div><h4>Records needing attention</h4><p>Fix a record to validate it and create its lead.</p></div><strong>{metrics.errorRecords} remaining</strong></div>
       <div className="batch-records-table-wrap"><table className="batch-error-table">
         <thead><tr><th>Row</th><th>Phone</th><th>Issue</th><th>Action</th></tr></thead>
         <tbody>{errors.map((record, index) => <tr key={uploadRecordId(record, index)}>
@@ -203,7 +223,7 @@ function UploadResults({ data, onBatchChanged }) {
         </tr>)}</tbody>
       </table>
     </div></div>}
-    {!errors.length && <p className="batch-errors-cleared">All uploaded rows have been resolved.</p>}
+    {metrics.errorRecords === 0 && <p className="batch-errors-cleared">All uploaded rows have been resolved.</p>}
 
     {editing && <ErrorRecordEditor record={editing} onClose={() => setEditing(null)} onSaved={saveCorrectedRecord} />}
   </section>;
@@ -241,6 +261,15 @@ export default function BatchPage({ Icon, onNavigate }) {
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [recordsError, setRecordsError] = useToastState("error");
   const [reprocessingRecordId, setReprocessingRecordId] = useState(null);
+  const errorRequest = useRef(null);
+  const [activeErrorBatch, setActiveErrorBatch] = useState(null);
+  const [errorRecords, setErrorRecords] = useState([]);
+  const [errorPage, setErrorPage] = useState(1);
+  const [errorPagination, setErrorPagination] = useState({ page: 1, total_pages: 1, total: 0 });
+  const [loadingErrors, setLoadingErrors] = useState(false);
+  const [errorWorkspaceError, setErrorWorkspaceError] = useState("");
+  const [editingWorkspaceError, setEditingWorkspaceError] = useState(null);
+  const [savingWorkspaceError, setSavingWorkspaceError] = useState(false);
   const projectChanged = canEditProject(editingBatch) && editProjectId !== "" && editProjectId !== batchProjectId(editingBatch);
 
   const setSelectedBatchName = (name) => {
@@ -394,9 +423,73 @@ export default function BatchPage({ Icon, onNavigate }) {
       .some((value) => String(value).toLowerCase().includes(normalizedBatchSearch));
     return matchesName && matchesSearch;
   });
-  const isDraftBatch = (batch) => String(statusOf(batch)).trim().toUpperCase() === "DRAFT";
+  const canDeleteBatch = (batch) => ["DRAFT", "STOPPED"].includes(String(statusOf(batch)).trim().toUpperCase());
+  const errorCountOf = (batch) => Number((Array.isArray(batch?.error_records) ? batch.error_records.length : batch?.error_records)
+    ?? batch?.failed_records ?? 0);
+  const canFixErrors = (batch) => errorCountOf(batch) > 0
+    && canDeleteBatch(batch);
+
+  const loadErrorPage = async (batch, page) => {
+    const batchId = idOf(batch);
+    if (batchId == null) return;
+    errorRequest.current?.abort();
+    const controller = new AbortController();
+    errorRequest.current = controller;
+    setLoadingErrors(true);
+    setErrorWorkspaceError("");
+    try {
+      const response = await batchApi.listErrorRecords(batchId, { page, limit: 20 }, controller.signal);
+      const payload = response?.data?.data ?? response?.data ?? response;
+      if (controller.signal.aborted) return;
+      const records = Array.isArray(payload?.items) ? payload.items : [];
+      const pagination = payload?.pagination ?? {};
+      const total = Number(pagination.total_count ?? pagination.total ?? errorCountOf(batch));
+      setErrorRecords(records);
+      setErrorPagination({
+        ...pagination,
+        page: Number(pagination.page ?? page),
+        total_pages: Math.max(1, Number(pagination.total_pages ?? Math.ceil(total / 20))),
+        total,
+      });
+      setErrorPage(page);
+    } catch (loadError) {
+      if (loadError.name !== "AbortError") setErrorWorkspaceError(loadError.message || "Unable to load error records.");
+    } finally {
+      if (!controller.signal.aborted) setLoadingErrors(false);
+    }
+  };
+
+  const openErrorWorkspace = (batch) => {
+    if (idOf(activeErrorBatch ?? {}) === idOf(batch)) return;
+    if (idOf(batch) == null) {
+      setError("This batch does not include a batch ID.");
+      return;
+    }
+    setActiveErrorBatch(batch);
+    setEditingWorkspaceError(null);
+    setErrorRecords([]);
+    setErrorPage(1);
+    setErrorPagination({ page: 1, total_pages: 1, total: errorCountOf(batch) });
+    loadErrorPage(batch, 1);
+  };
+
+  const closeErrorWorkspace = () => {
+    if (savingWorkspaceError) return;
+    errorRequest.current?.abort();
+    setActiveErrorBatch(null);
+    setEditingWorkspaceError(null);
+    setErrorRecords([]);
+    setErrorWorkspaceError("");
+  };
+  const clearDeletedBatch = (batchId, batchName) => {
+    setUploadResult((current) => sameId(uploadBatchId(current), batchId) ? null : current);
+    if (sameId(idOf(activeErrorBatch ?? {}), batchId)) closeErrorWorkspace();
+    if (sameId(idOf(editingBatch ?? {}), batchId)) setEditingBatch(null);
+    if (selectedBatchName === batchName) setSelectedBatchName("");
+    setBatches((current) => current.filter((batch) => !sameId(idOf(batch), batchId)));
+  };
   const confirmDeleteBatch = async () => {
-    if (!batchToDelete || isDeleting) return;
+    if (!batchToDelete || !canDeleteBatch(batchToDelete) || isDeleting) return;
     const deletingBatchId = idOf(batchToDelete);
     const deletingBatchName = nameOf(batchToDelete);
     if (deletingBatchId == null) {
@@ -410,9 +503,7 @@ export default function BatchPage({ Icon, onNavigate }) {
       const result = response?.data ?? response;
       if (response?.success === false) throw new Error(response.message || "Unable to delete the batch.");
       setBatchToDelete(null);
-      if (idOf(editingBatch ?? {}) === deletingBatchId) setEditingBatch(null);
-      if (selectedBatchName === deletingBatchName) setSelectedBatchName("");
-      setBatches((current) => current.filter((batch) => idOf(batch) !== deletingBatchId));
+      clearDeletedBatch(deletingBatchId, deletingBatchName);
       setBatchListRevision((revision) => revision + 1);
       setMessage(`Batch deleted successfully. ${Number(result.deleted_leads ?? 0)} leads, ${Number(result.deleted_customers ?? 0)} exclusive customers, and ${Number(result.deleted_error_records ?? 0)} error records were removed. ${Number(result.preserved_shared_customers ?? 0)} shared customers were preserved.`);
     } catch (deleteError) {
@@ -423,6 +514,7 @@ export default function BatchPage({ Icon, onNavigate }) {
         : status === 409 ? "This batch can no longer be deleted."
         : "Unable to delete the batch. Please try again.";
       setError(backendMessage || fallback);
+      if (status === 404) clearDeletedBatch(deletingBatchId, deletingBatchName);
       if ([404, 409].includes(status)) {
         setBatchToDelete(null);
         setBatchListRevision((revision) => revision + 1);
@@ -539,13 +631,62 @@ export default function BatchPage({ Icon, onNavigate }) {
       setReprocessingRecordId(null);
     }
   };
+  const syncCorrectedBatch = (result, record, correctedId = recordIdOf(record)) => {
+    const batchId = result.batch_id ?? record.batch_id ?? result.batch?.batch_id;
+    const batch = result.batch ?? result.calling_batch ?? {};
+    const counts = {
+      status_code: batch.status_code ?? result.batch_status,
+      valid_records: batch.valid_records ?? result.valid_records,
+      error_records: batch.error_records ?? result.error_records,
+      total_records: batch.total_records ?? result.total_records,
+      skipped_records: batch.skipped_records ?? result.skipped_records,
+    };
+    const updates = Object.fromEntries(Object.entries(counts).filter(([, value]) => value != null));
+    setUploadResult((current) => {
+      if (!sameId(uploadBatchId(current), batchId)) return current;
+      const errors = current.error_records ?? [];
+      return {
+        ...current,
+        batch: { ...current.batch, ...updates, batch_id: batchId,
+          error_records: updates.error_records ?? Math.max(0, Number(current.batch?.error_records ?? current.summary?.errors ?? errors.length) - 1) },
+        error_records: errors.filter((row, index) => !sameId(uploadRecordId(row, index), correctedId)),
+        summary: {
+          ...current.summary,
+          leads_created: Number(current.summary?.leads_created ?? current.summary?.imported ?? 0) + (result.lead_id != null ? 1 : 0),
+        },
+      };
+    });
+    const updateBatchCounts = (current) => ({
+      ...current,
+      ...updates,
+      error_records: updates.error_records ?? Math.max(0, errorCountOf(current) - 1),
+    });
+    setBatches((current) => current.map((row) => sameId(idOf(row), batchId) ? updateBatchCounts(row) : row));
+    if (sameId(idOf(activeErrorBatch ?? {}), batchId)) {
+      const updatedBatch = updateBatchCounts(activeErrorBatch);
+      const total = errorCountOf(updatedBatch);
+      const totalPages = Math.max(1, Math.ceil(total / 20));
+      setActiveErrorBatch(updatedBatch);
+      setErrorRecords((current) => total === 0 ? [] : current.filter((row) => !sameId(recordIdOf(row), correctedId)));
+      setErrorPagination((current) => ({ ...current, total, total_pages: totalPages }));
+      if (total > 0) loadErrorPage(updatedBatch, Math.min(errorPage, totalPages));
+    }
+    setBatchListRevision((revision) => revision + 1);
+    setRecordsRevision((revision) => revision + 1);
+  };
+
   const correctedBatchError = (result) => {
+    syncCorrectedBatch(result, editingErrorRecord);
     const customerMessage = result.customer_action === "REUSED" ? "Existing customer reused."
       : result.customer_action === "CREATED" ? "New customer created." : "Customer correction saved.";
     setMessage(`${customerMessage}${result.lead_id != null ? " Lead created." : ""}`);
     setEditingErrorRecord(null);
-    setBatchListRevision((revision) => revision + 1);
-    setRecordsRevision((revision) => revision + 1);
+  };
+
+  const correctedWorkspaceError = (result) => {
+    syncCorrectedBatch(result, editingWorkspaceError);
+    setEditingWorkspaceError(null);
+    setMessage("Customer correction saved. The batch counters have been updated.");
   };
 
   return <div className="batch-reference-page">
@@ -564,11 +705,12 @@ export default function BatchPage({ Icon, onNavigate }) {
             : projects === null ? <span role="status">Loading property projects…</span>
             : <div className="batch-project-empty">
               <span>No active projects available</span>
+              <button type="button" onClick={() => onNavigate("property-projects")}>Manage Projects</button>
               <button type="button" onClick={() => onNavigate("property-projects", { addProject: true })}>Add Project</button>
             </div>}
         </div>}
       <footer><button type="button" disabled={!file || !uploadProjectId || uploading} onClick={upload}>{uploading ? "Importing..." : "Continue to Validate & Import"} <b>→</b></button></footer>
-      {uploadResult && <UploadResults data={uploadResult} onBatchChanged={() => setBatchListRevision((revision) => revision + 1)} />}
+      {uploadResult && <UploadResults data={uploadResult} onCorrected={syncCorrectedBatch} />}
     </section>
     <div className="previous-batches-heading"><div><h2>Previous Batches</h2><p>Review the lead files you have uploaded and the users added from each batch.</p></div>
       <div className="batch-list-filters">
@@ -599,19 +741,54 @@ export default function BatchPage({ Icon, onNavigate }) {
             <td>{batch.retry_after_minutes ?? batch.retry_after ?? batch.retry_delay ?? "—"}</td>
             <td>{callingHoursOf(batch)}</td>
             <td><strong>{Number(batch.valid_records ?? batch.imported ?? batch.imported_count ?? batch.leads_created ?? countOf(batch)).toLocaleString()}</strong>{Number(batch.skipped_records ?? batch.skipped_duplicates ?? 0) > 0 && <small className="batch-skipped-count">{Number(batch.skipped_records ?? batch.skipped_duplicates).toLocaleString()} skipped</small>}</td>
-            <td>{Number((Array.isArray(batch.error_records) ? batch.error_records.length : batch.error_records)
-              ?? batch.failed_records ?? 0).toLocaleString()}</td>
+            <td>{errorCountOf(batch).toLocaleString()}</td>
             <td><span className={`batch-table-status ${String(statusOf(batch)).toLowerCase().replaceAll(" ", "-")}`}>{statusOf(batch)}</span></td>
             <td><div className="batch-row-actions"><button type="button" className="batch-update-button" onClick={() => openUpdate(batch)}
               disabled={loadingBatchId != null || idOf(batch) == null}>
               {loadingBatchId === idOf(batch) ? "Loading…" : isBatchLocked(batch) ? "View details" : "Update"}
-            </button>{isDraftBatch(batch) && <button type="button" className="batch-delete-button" onClick={() => setBatchToDelete(batch)}>Delete</button>}</div></td>
+            </button>{canFixErrors(batch) && <button type="button" className="batch-fix-errors-button" onClick={() => openErrorWorkspace(batch)}>Fix errors <strong>{errorCountOf(batch)}</strong></button>}{canDeleteBatch(batch) && <button type="button" className="batch-delete-button" onClick={() => setBatchToDelete(batch)}>Delete</button>}</div></td>
           </tr>)}</tbody>
         </table>
       </div>
       {loading && <p className="batch-empty">Loading batches...</p>}
       {!loading && !error && !visibleBatches.length && <p className="batch-empty">No batches found.</p>}
     </section>
+    {activeErrorBatch && <section className={`batch-error-workspace ${errorCountOf(activeErrorBatch) === 0 ? "complete" : "unresolved"}`} aria-label="Batch error correction">
+      <header>
+        <div className="batch-error-workspace-title"><span aria-hidden="true">!</span><div><h2>Fix import errors</h2><p>{nameOf(activeErrorBatch)}</p></div></div>
+        <div className="batch-error-workspace-meta">
+          <strong>{errorCountOf(activeErrorBatch)} unresolved</strong>
+          <span className={`batch-table-status ${String(statusOf(activeErrorBatch)).toLowerCase()}`}>{statusOf(activeErrorBatch)}</span>
+          <button type="button" aria-label="Close error report" disabled={savingWorkspaceError} onClick={closeErrorWorkspace}>×</button>
+        </div>
+      </header>
+      <div className="batch-error-workspace-guide"><strong>Review and correct rejected CSV rows</strong><span>Fix each highlighted field, then save it to create the customer and lead.</span></div>
+      {errorCountOf(activeErrorBatch) === 0
+        ? <div className="batch-errors-cleared batch-workspace-cleared" role="status"><span><strong>All records processed</strong><small>Every error row in this batch has been corrected.</small></span></div>
+        : <>
+          {errorWorkspaceError && <p className="batch-workspace-error" role="alert">{errorWorkspaceError}</p>}
+          {loadingErrors && <p className="batch-workspace-loading" role="status"><span className="button-spinner" aria-hidden="true" /> Loading unresolved errors...</p>}
+          {errorRecords.length > 0 && <div className="batch-error-workspace-table"><table>
+            <thead><tr><th>CSV row</th><th>Customer name</th><th>Primary phone</th><th>Email</th><th>Error message</th><th>Action</th></tr></thead>
+            <tbody>{errorRecords.map((record, index) => <tr key={recordIdOf(record) ?? index}>
+              <td>{record.csv_row_number ?? record.row_number ?? record.row_no ?? "—"}</td>
+              <td><strong>{recordNameOf(record)}</strong></td>
+              <td>{record.primary_phone ?? record.phone_number ?? record.phone ?? "—"}</td>
+              <td>{record.email ?? "—"}</td>
+              <td><span className="batch-record-issue">{uploadRecordError(record)}</span></td>
+              <td><button type="button" className="batch-record-edit" onClick={() => setEditingWorkspaceError({ ...record, batch_id: record.batch_id ?? idOf(activeErrorBatch) })}>Edit</button></td>
+            </tr>)}</tbody>
+          </table></div>}
+          {!loadingErrors && !errorWorkspaceError && errorRecords.length === 0 && <div className="batch-error-workspace-empty" role="status">
+            <span aria-hidden="true">✓</span><strong>No errors found on this page</strong><small>Try refreshing this page.</small>
+          </div>}
+          {errorPagination.total_pages > 1 && <nav className="batch-error-pagination" aria-label="Error records pagination">
+            <button type="button" disabled={loadingErrors || errorPage <= 1} onClick={() => loadErrorPage(activeErrorBatch, errorPage - 1)}>Previous</button>
+            <span>Page {errorPage} of {errorPagination.total_pages}</span>
+            <button type="button" disabled={loadingErrors || errorPage >= errorPagination.total_pages} onClick={() => loadErrorPage(activeErrorBatch, errorPage + 1)}>Next</button>
+          </nav>}
+        </>}
+    </section>}
     {selectedBatchName && <section className="batch-records-card">
       <header><div><h2>Batch Records</h2><p>{selectedBatchName}</p></div><strong>{batchRecordTotals.customers} customers · {batchRecordTotals.errors} errors</strong></header>
       {loadingRecords ? <p className="batch-records-message">Loading batch records...</p> : batchRecords.length ? <div className="batch-records-table-wrap"><table>
@@ -628,6 +805,7 @@ export default function BatchPage({ Icon, onNavigate }) {
       </table></div> : recordsError ? <p className="batch-records-message">Batch records are unavailable right now.</p> : <p className="batch-records-message">No records found for this batch.</p>}
     </section>}
     {editingErrorRecord && <ErrorRecordEditor record={editingErrorRecord} onClose={() => setEditingErrorRecord(null)} onSaved={correctedBatchError} />}
+    {editingWorkspaceError && <ErrorRecordEditor record={editingWorkspaceError} onClose={() => setEditingWorkspaceError(null)} onSaved={correctedWorkspaceError} onSavingChange={setSavingWorkspaceError} />}
     {editingBatch && <div className="batch-update-backdrop">
       <form className="batch-update-dialog" role="dialog" aria-modal="true" aria-labelledby="batch-update-title" onSubmit={updateBatch}>
         <header>
@@ -670,7 +848,7 @@ export default function BatchPage({ Icon, onNavigate }) {
         {batchEditError && <p className="batch-update-error" role="alert">{batchEditError}</p>}
         {projectChanged && <p className="batch-project-lock">Save the project change before updating the calling window or starting processing.</p>}
         <footer>
-          {isDraftBatch(editingBatch) && <button type="button" className="batch-dialog-delete" disabled={updating} onClick={() => setBatchToDelete(editingBatch)}>Delete batch</button>}
+          {canDeleteBatch(editingBatch) && <button type="button" className="batch-dialog-delete" disabled={updating} onClick={() => setBatchToDelete(editingBatch)}>Delete batch</button>}
           <button type="button" disabled={updating} onClick={() => setEditingBatch(null)}>{isBatchLocked(editingBatch) ? "Done" : "Cancel"}</button>
           {!isBatchLocked(editingBatch) && <>
             <button type="submit" value="save" disabled={updating || projectChanged}>{updating ? "Updating…" : "Save calling window"}</button>
@@ -683,7 +861,7 @@ export default function BatchPage({ Icon, onNavigate }) {
     {batchToDelete && <div className="batch-delete-backdrop">
       <section className="batch-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="batch-delete-title" aria-describedby="batch-delete-description">
         <div className="batch-delete-icon" aria-hidden="true">!</div>
-        <h2 id="batch-delete-title">Delete this Draft batch?</h2>
+        <h2 id="batch-delete-title">Delete this {String(statusOf(batchToDelete)).trim().toUpperCase() === "STOPPED" ? "Stopped" : "Draft"} batch?</h2>
         <p id="batch-delete-description">This will delete the batch, its leads, unresolved error records, and customers used only by this batch. Shared customers will be preserved.</p>
         <strong>This action cannot be undone.</strong>
         <div className="batch-delete-context">{nameOf(batchToDelete)}</div>
